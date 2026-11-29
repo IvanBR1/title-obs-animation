@@ -4,7 +4,7 @@
 *{box-sizing:border-box}
 html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent}
 .title-stage{position:relative;width:100%;height:100%;overflow:hidden;color:var(--text-color);font-family:var(--title-font)}
-.scene-background,.scene-shade{position:absolute;inset:0;opacity:0;transition:opacity var(--duration) ease}
+.scene-background,.scene-shade{position:absolute;inset:0;opacity:0}
 .scene-shade{background:rgba(0,0,0,var(--shade))}
 .title-card{position:absolute;z-index:2;display:flex;align-items:center;gap:36px;width:min(var(--card-width),calc(100% - 96px));padding:var(--card-padding);opacity:0;text-align:var(--align);transition:opacity var(--duration) ease,transform var(--duration) cubic-bezier(.22,.8,.25,1),clip-path var(--duration) ease}
 .title-stage[data-horizontal=left] .title-card{left:48px}
@@ -15,9 +15,12 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent
 .title-stage[data-horizontal=center][data-vertical=center] .title-card{transform:translate(-50%,-50%)}
 .title-stage[data-horizontal=center][data-vertical=bottom] .title-card{transform:translateX(-50%)}
 .title-stage[data-vertical=bottom] .title-card{bottom:48px}
-.copy{position:relative;z-index:2;min-width:0;flex:1}
-.eyebrow{margin:0 0 11px;font-size:16px;font-weight:800;letter-spacing:.22em;text-transform:uppercase}
-.title-card h1{margin:0;font-size:var(--title-size);font-weight:800;letter-spacing:-.035em;line-height:1.02;overflow-wrap:anywhere}
+.copy{position:relative;z-index:2;min-width:0;flex:1;padding-block:clamp(8px,1vh,16px);padding-inline:clamp(18px,4vw,calc(var(--title-size) * .7))}
+.eyebrow{margin:0 0 11px;font-size:var(--eyebrow-size,32px);font-weight:800;letter-spacing:.22em;text-transform:uppercase;overflow-wrap:anywhere}
+.title-card h1{margin:0;font-size:var(--title-size);font-weight:800;letter-spacing:-.035em;line-height:1.02;overflow-wrap:anywhere;white-space:pre-line}
+.title-card h1::before,.title-card h1::after{position:absolute;pointer-events:none}
+.title-card h1::before{content:attr(data-quote-open);transform:translateX(-100%)}
+.title-card h1::after{content:attr(data-quote-close)}
 .subtitle{margin:14px 0 0;font-size:calc(var(--title-size) * .38);line-height:1.25;opacity:.82;overflow-wrap:anywhere}
 .logo-frame{position:relative;z-index:2;display:none;align-items:center;justify-content:center;width:min(var(--logo-width),40vw);height:min(var(--logo-height),40vh);flex:0 1 auto}
 .logo-frame.has-logo{display:flex}
@@ -69,7 +72,7 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent
 /* Editorial: papel claro y serif */
 [data-theme=editorial]{--text-color:#251c19}
 [data-theme=editorial] .title-card{border-radius:2px;background:#f5ead4f5;box-shadow:18px 18px 0 #6f1d2bd9,0 28px 70px #0007}
-[data-theme=editorial] .copy{padding-left:24px;border-left:1px solid #9e7561}
+[data-theme=editorial] .copy{border-inline-start:1px solid #9e7561}
 [data-theme=editorial] .eyebrow{color:#8c2637}
 [data-theme=editorial] .title-card h1{font-family:'Playfair Display',serif;font-weight:600;letter-spacing:-.02em}
 [data-theme=editorial] .subtitle{font-family:'Cormorant Garamond',serif;font-size:calc(var(--title-size) * .44)}
@@ -142,9 +145,9 @@ html,body{width:100%;height:100%;margin:0;overflow:hidden;background:transparent
 
 .scene-background video.is-mirrored{transform:scaleX(-1)}
 
-.title-stage.is-visible .scene-background,.title-stage.is-visible .scene-shade{opacity:1}
+.title-stage.has-visible-background .scene-background,.title-stage.has-visible-background .scene-shade{opacity:1}
 
-.animate-background.is-visible .scene-background img{animation:background-drift 18s ease-in-out infinite alternate}
+.animate-background.has-visible-background .scene-background img{animation:background-drift 18s ease-in-out infinite alternate}
 
 @keyframes background-drift{from{transform:scale(1.04)}
 to{transform:scale(1.12) translate3d(-1.5%,1%,0)}
@@ -164,6 +167,3 @@ to{transform:scale(1.12) translate3d(-1.5%,1%,0)}
 /* El texto entra cuando el fondo termina su transición. */
 .title-card{transition:opacity var(--duration) ease,transform var(--duration) cubic-bezier(.22,.8,.25,1),translate var(--duration) cubic-bezier(.22,.8,.25,1),scale var(--duration) cubic-bezier(.22,.8,.25,1),filter var(--duration) ease,clip-path var(--duration) ease}
 
-.title-stage.is-visible .title-card{transition-delay:var(--duration)}
-
-.title-stage:not(.is-visible) .title-card{transition-delay:0ms}

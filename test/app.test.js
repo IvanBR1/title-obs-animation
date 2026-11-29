@@ -67,7 +67,7 @@ test('ofrece fondos de color, imagen y video con ajuste y matriz de anclaje', ()
   assert.match(panel, /id="video-effect"/u);
   assert.equal((panelRuntime.match(/\['(?:left|center|right) (?:top|center|bottom)'/gu) || []).length, 9);
   assert.match(viewer, /id="background-video"/u);
-  assert.match(styles, /\.title-stage\.is-visible \.scene-background/u);
+  assert.match(styles, /\.title-stage\.has-visible-background \.scene-background/u);
 });
 
 test('oculta opciones por tipo y permite recortar los efectos del video', () => {
@@ -111,14 +111,18 @@ test('conserva fuente y color por tema y permite tratar el color del logo', () =
   assert.match(viewerRuntime, /logo-color-matrix/u);
 });
 
-test('usa un campo de archivo uniforme y retrasa el texto hasta terminar el fondo', () => {
+test('acepta imágenes y prepara el fondo sin aplicarle la transición del título', () => {
   const panel = fs.readFileSync(path.join(ROOT, 'public/panel/index.html'), 'utf8');
   const panelStyles = fs.readFileSync(path.join(ROOT, 'public/assets/css/panel.css'), 'utf8');
   const viewerStyles = fs.readFileSync(path.join(ROOT, 'public/assets/css/titles.css'), 'utf8');
+  const viewerRuntime = fs.readFileSync(path.join(ROOT, 'public/assets/js/titles.js'), 'utf8');
   assert.equal((panel.match(/class="upload-control"/gu) || []).length, 2);
   assert.match(panelStyles, /\.upload-control\.has-file/u);
   assert.match(panelStyles, /\.upload-control\.has-file:hover/u);
-  assert.match(viewerStyles, /\.title-stage\.is-visible \.title-card\{transition-delay:var\(--duration\)\}/u);
+  assert.equal((panel.match(/accept="image\/\*"/gu) || []).length, 2);
+  assert.doesNotMatch(viewerStyles, /transition-delay:/u);
+  assert.match(viewerRuntime, /backgroundImage\.decode\(\)/u);
+  assert.match(viewerRuntime, /await assetReady/u);
 });
 
 test('publica la información contextual del proyecto en versión 1.2.0', () => {

@@ -29,6 +29,8 @@
   };
   let state = { ...defaults };
   let assetVersion = null;
+  let assetReady = Promise.resolve();
+  let renderRevision = 0;
   let assetUrl = '';
   let activeVideo = elements.backgroundVideo;
   let standbyVideo = elements.backgroundVideoBuffer;
@@ -47,6 +49,7 @@
       subtitle: String(next.subtitle ?? '').slice(0, 180),
       eyebrow: String(next.eyebrow ?? '').slice(0, 40),
       fontSize: clamp(next.fontSize, 28, 110, 68),
+      eyebrowSize: clamp(next.eyebrowSize, 14, 64, 32),
       maxWidth: clamp(next.maxWidth, 420, 1600, 1120),
       padding: clamp(next.padding, 16, 100, 48),
       overlayOpacity: clamp(next.overlayOpacity, 0, 90, 45),
@@ -183,15 +186,39 @@
       elements.backgroundVideoBuffer.src = assetUrl;
     } else {
       elements.backgroundImage.src = assetUrl;
+      await elements.backgroundImage.decode().catch(() => {});
     }
   }
-  function apply(next, replay = false) {
+  const titleQuotePairs = [
+    ['´´', '´´'], ['´', '´'],
+    ['«', '»'], ['“', '”'], ['‘', '’'], ['‹', '›'],
+    ['"', '"'], ["'", "'"], ['„', '“'], ['‚', '‘'],
+    ['「', '」'], ['『', '』'],
+  ];
+
+  function renderTitle(value) {
+    let text = value.trim();
+    const paired = titleQuotePairs.find(([open, close]) =>
+      text.length >= open.length + close.length && text.startsWith(open) && text.endsWith(close));
+    const opening = paired || titleQuotePairs.find(([open]) => text.startsWith(open));
+    const closing = paired || titleQuotePairs.find(([, close]) => text.endsWith(close));
+    const pair = opening || closing || titleQuotePairs[0];
+    if (opening) text = text.slice(opening[0].length).trimStart();
+    if (closing && text) text = text.slice(0, -closing[1].length).trimEnd();
+    elements.title.textContent = text;
+    const showQuotes = text && (opening || closing || state.titleQuotes !== false);
+    elements.title.dataset.quoteOpen = showQuotes ? (opening || pair)[0] : '';
+    elements.title.dataset.quoteClose = showQuotes ? (closing || pair)[1] : '';
+  }
+
+  async function apply(next, replay = false) {
+    const revision = ++renderRevision;
     const wasVisible = state.visible;
     const previousVideoSettings = `${state.videoEffect}:${state.videoStart}:${state.videoEnd}`;
     state = safeState({ ...state, ...next });
     const visible = isPreview || Boolean(state.visible);
     playbackVisible = visible;
-    elements.title.textContent = state.title;
+    renderTitle(state.title);
     elements.subtitle.textContent = state.subtitle;
     elements.subtitle.hidden = !state.subtitle;
     elements.eyebrow.textContent = state.eyebrow;
@@ -205,6 +232,7 @@
     stage.style.setProperty('--align', state.textAlign);
     stage.style.setProperty('--title-font', state.fontFamily);
     stage.style.setProperty('--title-size', `${state.fontSize}px`);
+    stage.style.setProperty('--eyebrow-size', `${state.eyebrowSize}px`);
     stage.style.setProperty('--text-color', state.textColor);
     stage.style.setProperty('--card-width', `${state.maxWidth}px`);
     stage.style.setProperty('--card-padding', `${state.padding}px`);
@@ -224,7 +252,9 @@
     const blue = parseInt(color.slice(5, 7), 16) / 255;
     document.getElementById('logo-color-matrix').setAttribute('values', `0 0 0 0 ${red} 0 0 0 0 ${green} 0 0 0 0 ${blue} 0 0 0 1 0`);
     elements.logoFrame.classList.toggle('has-logo', Boolean(state.logoUrl));
-    applyAsset();
+    const requestedVersion = `${state[`${state.backgroundType}AssetVersion`]}:${state.backgroundType}`;
+    if (assetVersion !== requestedVersion) assetReady = applyAsset();
+    stage.classList.toggle('has-visible-background', visible);
     if (state.backgroundType === 'video') {
       const videoSettings = `${state.videoEffect}:${state.videoStart}:${state.videoEnd}`;
       configureVideo(videoSettings !== previousVideoSettings || (!wasVisible && visible));
@@ -233,12 +263,15 @@
       standbyVideo.pause();
       cancelVideoFrame();
     }
-    if (replay && wasVisible && state.visible && !isPreview) {
+    if (!visible || (replay && wasVisible && !isPreview)) {
       stage.classList.remove('is-visible');
-      requestAnimationFrame(() => requestAnimationFrame(() => stage.classList.add('is-visible')));
-    } else {
-      stage.classList.toggle('is-visible', visible);
     }
+    if (!visible) return;
+    await assetReady;
+    if (revision !== renderRevision) return;
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      if (revision === renderRevision) stage.classList.add('is-visible');
+    }));
   }
   [elements.backgroundVideo, elements.backgroundVideoBuffer].forEach(video => {
     video.addEventListener('loadedmetadata', () => {

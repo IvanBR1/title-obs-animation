@@ -22,9 +22,15 @@
       <section class="control-panel">
         <div class="panel-heading"><span class="step-number">01</span><div><h2>Crear título</h2><p>Contenido que aparecerá en pantalla</p></div></div>
         <div class="form-container">
-          <label for="title-input">Título</label><input id="title-input" maxlength="100" value="Bienvenidos">
-          <label for="subtitle-input">Subtítulo</label><textarea id="subtitle-input" maxlength="180" rows="2">Gracias por acompañarnos</textarea>
+          <div class="title-field-label"><label for="title-input">Título</label><button id="title-quotes" type="button" aria-label="Comillas automáticas" aria-pressed="true" title="Comillas automáticas">´´</button></div>
+          <textarea id="title-input" maxlength="100" rows="2">Bienvenidos</textarea>
+          <label for="subtitle-input">Subtítulo</label><input id="subtitle-input" type="text" maxlength="180" value="Gracias por acompañarnos">
           <label for="eyebrow-input">Etiqueta superior</label><input id="eyebrow-input" maxlength="40" value="EN VIVO">
+          <section class="settings-grid" aria-labelledby="transition-heading">
+            <strong id="transition-heading">Transición</strong>
+            <label for="animation">Animación de entrada</label><select id="animation"><option value="slide">Deslizar</option><option value="fade">Fundido</option><option value="scale">Escala</option><option value="reveal">Revelado</option><option value="flip">Giro suave</option></select>
+            <label for="duration">Duración <output id="duration-value"></output></label><input id="duration" type="range" min="250" max="1800" step="50">
+          </section>
           <div class="broadcast-control"><div><span class="broadcast-icon"><i class="fas fa-tower-broadcast" aria-hidden="true"></i></span><span><strong>Salida en vivo</strong><small>Todo se sincroniza automáticamente</small></span></div><label class="switch"><input id="visibility-toggle" type="checkbox" aria-label="Mostrar t&#237;tulo en OBS"><span class="slider"></span></label></div>
         </div>
 
@@ -32,7 +38,7 @@
         <label for="background-type">Tipo de fondo</label><select id="background-type"><option value="color">Color</option><option value="image">Imagen</option><option value="video">Video</option></select>
         <div id="background-color-fields"><label for="background-color">Color</label><input id="background-color" type="color"></div>
         <div id="background-media-fields" hidden>
-          <input id="background-input" class="file-input" type="file" accept="image/png,image/jpeg,image/webp">
+          <input id="background-input" class="file-input" type="file" accept="image/*">
           <button id="background-file-button" class="upload-control" type="button">
             <span class="upload-empty">Elegir o arrastrar imagen</span>
             <span class="upload-loaded"><i class="fas fa-check" aria-hidden="true"></i><span id="background-file-name">Archivo cargado</span></span>
@@ -89,7 +95,7 @@
       </div></section>
 
       <section><div class="settings-section-heading"><span>02</span><div><h3>Logotipo</h3><p>Añade y dimensiona la marca sin deformarla.</p></div></div><div class="settings-grid">
-        <input id="logo-input" class="file-input" type="file" accept="image/png,image/jpeg,image/webp,image/svg+xml">
+        <input id="logo-input" class="file-input" type="file" accept="image/*">
         <button id="logo-file-button" class="upload-control" type="button">
           <span class="upload-empty">Elegir o arrastrar logotipo</span>
           <span class="upload-loaded"><i class="fas fa-check" aria-hidden="true"></i><span id="logo-status">Logotipo cargado</span></span>
@@ -105,16 +111,13 @@
           <option value="'Inter', sans-serif">Inter</option><option value="'Open Sans', sans-serif">Open Sans</option><option value="'Montserrat', sans-serif">Montserrat</option><option value="'Archivo', sans-serif">Archivo</option><option value="'Space Grotesk', sans-serif">Space Grotesk</option><option value="'Oswald', sans-serif">Oswald</option><option value="'Bebas Neue', sans-serif">Bebas Neue</option><option value="'Roboto Slab', serif">Roboto Slab</option><option value="'Libre Baskerville', serif">Libre Baskerville</option><option value="'Playfair Display', serif">Playfair Display</option><option value="'Cormorant Garamond', serif">Cormorant Garamond</option><option value="'Cinzel', serif">Cinzel</option>
         </select>
         <label for="font-size">Tamaño del título <output id="font-size-value"></output></label><input id="font-size" type="range" min="28" max="110">
+        <label for="eyebrow-size">Tamaño de la etiqueta superior <output for="eyebrow-size" id="eyebrow-size-value"></output></label><input id="eyebrow-size" type="range" min="14" max="64" value="32">
         <div class="paired-controls"><div><label for="text-align">Alineación</label><select id="text-align"><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select></div><div><label for="text-color">Color del texto</label><input id="text-color" type="color"></div></div>
       </div></section>
       <section><div class="settings-section-heading"><span>04</span><div><h3>Composición</h3><p>Ubica el título y controla su espacio.</p></div></div><div class="settings-grid">
         <div class="paired-controls"><div><label for="horizontal-align">Horizontal</label><select id="horizontal-align"><option value="left">Izquierda</option><option value="center">Centro</option><option value="right">Derecha</option></select></div><div><label for="vertical-align">Vertical</label><select id="vertical-align"><option value="top">Arriba</option><option value="center">Centro</option><option value="bottom">Abajo</option></select></div></div>
         <label for="max-width">Ancho de placa <output id="max-width-value"></output></label><input id="max-width" type="range" min="420" max="1600" step="20">
         <label for="padding">Márgenes internos <output id="padding-value"></output></label><input id="padding" type="range" min="16" max="100">
-      </div></section>
-      <section><div class="settings-section-heading"><span>05</span><div><h3>Movimiento</h3><p>Configura cómo entra el título en escena.</p></div></div><div class="settings-grid">
-        <label for="animation">Animación de entrada</label><select id="animation"><option value="slide">Deslizar</option><option value="fade">Fundido</option><option value="scale">Escala</option><option value="reveal">Revelado</option><option value="flip">Giro suave</option></select>
-        <label for="duration">Duración <output id="duration-value"></output></label><input id="duration" type="range" min="250" max="1800" step="50">
       </div></section>
       <button id="reset-settings" class="btn btn-secondary full" type="button"><i class="fas fa-rotate-left" aria-hidden="true"></i> Restaurar ajustes</button>
     </div>

@@ -18,6 +18,7 @@
   };
   const defaults = {
     title: 'Bienvenidos', subtitle: 'Gracias por acompañarnos', eyebrow: 'EN VIVO',
+    titleQuotes: true,
     theme: 'broadcast', visible: false, backgroundType: 'color', backgroundColor: '#101722',
     backgroundFit: 'cover', backgroundPosition: 'center center', imageFileName: '', videoFileName: '',
     imageAssetVersion: 0, videoAssetVersion: 0, imageAnimation: false,
@@ -25,6 +26,7 @@
     logoUrl: '', logoFileName: '', logoFilter: 'none', logoColor: '#ffffff',
     horizontalAlign: 'left', verticalAlign: 'bottom', textAlign: 'left',
     fontFamily: "'Inter', sans-serif", fontSize: 68, textColor: '#ffffff',
+    eyebrowSize: 32,
     maxWidth: 1120, padding: 48, overlayOpacity: 45,
     logoWidth: 360, logoHeight: 220, animation: 'slide', duration: 700,
     themeStyles: themeDefaults
@@ -55,6 +57,7 @@
     title: $('title-input'), subtitle: $('subtitle-input'), eyebrow: $('eyebrow-input'),
     horizontalAlign: $('horizontal-align'), verticalAlign: $('vertical-align'), textAlign: $('text-align'),
     fontFamily: $('font-family'), fontSize: $('font-size'), textColor: $('text-color'),
+    eyebrowSize: $('eyebrow-size'),
     maxWidth: $('max-width'), padding: $('padding'), backgroundType: $('background-type'),
     backgroundColor: $('background-color'), backgroundFit: $('background-fit'),
     imageAnimation: $('image-animation'), videoEffect: $('video-effect'),
@@ -65,6 +68,7 @@
   };
   const outputMap = {
     fontSize: ['font-size-value', ' px'], maxWidth: ['max-width-value', ' px'],
+    eyebrowSize: ['eyebrow-size-value', ' px'],
     padding: ['padding-value', ' px'], overlayOpacity: ['overlay-opacity-value', '%'],
     logoWidth: ['logo-width-value', ' px'], logoHeight: ['logo-height-value', ' px'],
     duration: ['duration-value', ' ms']
@@ -104,7 +108,7 @@
     const media = state.backgroundType !== 'color';
     $('background-color-fields').hidden = media;
     $('background-media-fields').hidden = !media;
-    $('background-input').accept = state.backgroundType === 'video' ? 'video/mp4,video/webm,video/ogg' : 'image/png,image/jpeg,image/webp,image/gif';
+    $('background-input').accept = state.backgroundType === 'video' ? 'video/mp4,video/webm,video/ogg' : 'image/*';
     const fileName = state[`${state.backgroundType}FileName`] || '';
     $('background-file-button').classList.toggle('has-file', Boolean(fileName));
     $('background-file-button').querySelector('.upload-empty').textContent = state.backgroundType === 'video' ? 'Elegir o arrastrar video' : 'Elegir o arrastrar imagen';
@@ -125,6 +129,7 @@
     updateVideoRangeUI();
   }
   function sync() {
+    $('title-quotes').setAttribute('aria-pressed', String(state.titleQuotes !== false));
     Object.entries(controls).forEach(([key, control]) => {
       if (control.type === 'checkbox') control.checked = Boolean(state[key]);
       else control.value = state[key];
@@ -303,7 +308,7 @@
       imageFileName: state.imageFileName, videoFileName: state.videoFileName,
       imageAssetVersion: state.imageAssetVersion, videoAssetVersion: state.videoAssetVersion,
       backgroundLegacyUrl: state.backgroundLegacyUrl, logoUrl: state.logoUrl, logoFileName: state.logoFileName,
-      title: state.title, subtitle: state.subtitle, eyebrow: state.eyebrow, visible: state.visible
+      title: state.title, subtitle: state.subtitle, eyebrow: state.eyebrow, visible: state.visible, titleQuotes: state.titleQuotes
     };
     state = { ...defaults, themeStyles: structuredClone(themeDefaults), ...content };
     sync();
@@ -312,6 +317,11 @@
   $('settings-button').addEventListener('click', () => toggleSettings(true));
   $('settings-close').addEventListener('click', () => toggleSettings(false));
   $('settings-scrim').addEventListener('click', () => toggleSettings(false));
+  $('title-quotes').addEventListener('click', () => {
+    state.titleQuotes = state.titleQuotes === false;
+    $('title-quotes').setAttribute('aria-pressed', String(state.titleQuotes));
+    commit();
+  });
   $('copy-url').addEventListener('click', async () => {
     await navigator.clipboard.writeText(`${location.origin}/visualizador/`);
     $('copy-url').querySelector('.copy-label').textContent = 'Copiado';
